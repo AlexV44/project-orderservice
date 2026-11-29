@@ -9,12 +9,14 @@ import com.project.order_service.entity.Order;
 import com.project.order_service.entity.enums.OrderStatus;
 import com.project.order_service.exception.notfound.ItemNotFoundException;
 import com.project.order_service.exception.notfound.OrderNotFoundException;
+import com.project.order_service.kafka.enums.PaymentStatus;
 import com.project.order_service.repository.ItemRepository;
 import com.project.order_service.repository.OrderRepository;
 import com.project.order_service.repository.specification.OrderSpecification;
 import com.project.order_service.service.OrderService;
 import com.project.order_service.service.mapper.OrderMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -29,6 +31,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -121,6 +124,18 @@ public class OrderServiceImpl implements OrderService {
         orderMapper.updateOrderFromDto(request, order);
         var userResponse = userClient.getUserById(order.getUserId());
         return orderMapper.toDetailedDto(order, userResponse);
+    }
+
+    @Override
+    @Transactional
+    public void confirmPaymentResult(UUID orderId, PaymentStatus status) {
+        orderRepository.findById(orderId).ifPresentOrElse(order -> {
+            if(order.getStatus() != OrderStatus.PENDING) {
+                log.info("Order {} already {}, event ignored", orderId, order.getStatus());
+                return;
+            }
+            order.setStatus(status == PaymentStatus.SUCCESS ? OrderStatus.PAID : OrderStatus.CANCELLED);
+        }, () -> log.info("Order not found, id: {}", orderId));
     }
 
     @Override
