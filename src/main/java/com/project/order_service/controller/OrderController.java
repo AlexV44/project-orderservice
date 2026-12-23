@@ -50,7 +50,7 @@ public class OrderController {
             @RequestParam(required = false) List<OrderStatus> statuses,
             @RequestParam(required = false) LocalDateTime startDate,
             @RequestParam(required = false) LocalDateTime endDate,
-            @PageableDefault(size = 20, sort = "created_at") Pageable pageable
+            @PageableDefault(size = 20, sort = "createdAt") Pageable pageable
     ) {
         Page<OrderDetailedResponse> page = orderService.getFilteredOrders(statuses, startDate, endDate, pageable);
         return ResponseEntity.ok(page);

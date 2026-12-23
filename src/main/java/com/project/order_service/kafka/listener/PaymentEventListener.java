@@ -14,7 +14,7 @@ public class PaymentEventListener {
 
     private final OrderService orderService;
 
-    @KafkaListener(topics = "app.kafka.topics.payment-events")
+    @KafkaListener(topics = "${app.kafka.topics.payment-events}")
     public void onPaymentEvent(PaymentEvent event) {
         log.info("Payment event received: order = {}, status = {}", event.orderId(), event.status());
         orderService.confirmPaymentResult(event.orderId(), event.status());
