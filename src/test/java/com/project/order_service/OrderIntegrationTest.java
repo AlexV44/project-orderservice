@@ -92,7 +92,7 @@ class OrderIntegrationTest {
             .build());
         UUID productId = item.getId();
 
-        wireMockServer.stubFor(get(urlEqualTo("/api/users/" + userId))
+        wireMockServer.stubFor(get(urlEqualTo("/api/v1/users/" + userId))
                 .willReturn(aResponse()
                         .withHeader("Content-Type", "application/json")
                         .withBody("""
@@ -112,7 +112,7 @@ class OrderIntegrationTest {
         mockMvc.perform(post("/api/v1/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-            .andDo(result -> wireMockServer.verify(1, getRequestedFor(urlEqualTo("/api/users/" + userId))))
+            .andDo(result -> wireMockServer.verify(1, getRequestedFor(urlEqualTo("/api/v1/users/" + userId))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.status").value("PENDING"))
