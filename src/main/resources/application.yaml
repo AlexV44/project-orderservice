@@ -1,3 +1,58 @@
+server:
+  port: 8082
+
 spring:
   application:
     name: order-service
+
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orderservice_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    consumer:
+      group-id: order-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        "[spring.json.value.default.type]": com.project.order_service.kafka.event.PaymentEvent
+        "[spring.json.use.type.headers]": false
+        "[spring.json.trusted.packages]": com.project.order_service.kafka.event
+
+app:
+  services:
+    user-service:
+      url: ${USER_SERVICE_URL:http://localhost:8081}
+  kafka:
+    topics:
+      payment-events: payment-events
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
